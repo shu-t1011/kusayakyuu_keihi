@@ -88,6 +88,10 @@ td.pos{color:var(--field2);font-weight:700}td.neg{color:var(--clay);font-weight:
 :root[data-theme=dark] td.pos{color:#7fd1a2}
 tr.off td{color:var(--sub)}
 .tx{list-style:none;padding:0;margin:0}
+.tsel{margin-bottom:12px}
+.tx-h{font-size:15px;font-weight:700;margin:14px 0 6px}
+.tbal{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--sub);margin-top:8px}
+.warn{border:1px solid var(--clay);color:var(--clay);border-radius:8px;padding:10px 12px;font-size:15px}
 .tx li{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;font-size:16px}
 .tx li .num{font-size:19px}
 .opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));margin-top:10px}
@@ -138,7 +142,7 @@ textarea{width:100%;font:14px/1.5 "Zen Kaku Gothic New",sans-serif;border:1px so
 
     <section class="p">
       <h2>グラウンド代・審判代</h2>
-      <p class="hint">誰が立て替えたかを選んでください。ボール代などもここに追加できます。</p>
+      <p class="hint">基本は経費係が支払います。ほかの人が立て替えた場合だけ、その人を選んでください。ボール代などもここに追加できます。</p>
       <div id="fees"></div>
       <button type="button" class="add" data-act="addFee">＋ 費用を追加</button>
     </section>
@@ -169,8 +173,9 @@ textarea{width:100%;font:14px/1.5 "Zen Kaku Gothic New",sans-serif;border:1px so
       <div class="leg" id="leg"></div>
     </div>
 
-    <h2>誰が誰に払うか</h2>
-    <ul class="tx" id="tx"></ul>
+    <h2>経費係とのやりとり</h2>
+    <div class="tsel"><label for="treasurer">経費係（全員のお金をまとめて受け取り・支払いをする人）</label><select id="treasurer" data-k="treasurer" data-t="n"></select></div>
+    <div id="tx"></div>
 
     <h2>一人ずつの内訳</h2>
     <div class="scroll"><table>
@@ -183,7 +188,6 @@ textarea{width:100%;font:14px/1.5 "Zen Kaku Gothic New",sans-serif;border:1px so
         <select id="round" data-k="round">
           <option value="1">1円単位</option><option value="10">10円単位で切り上げ</option><option value="100">100円単位で切り上げ</option>
         </select></div>
-      <div><label for="treasurer">会計（端数の受け取り）</label><select id="treasurer" data-k="treasurer"></select></div>
     </div>
 
     <h2>LINE用まとめ</h2>
@@ -206,7 +210,7 @@ const sample=()=>{
   const kmpls=[0,12,0,0,0,15,0,0,0,0,18];
   return {date:today(),ground:'東京都大田区東海3丁目',round:'10',treasurer:1,nextId:20,
     members:names.map((n,i)=>({id:i+1,name:n,on:i!==10,addr:addrs[i],kmpl:kmpls[i]||0})),
-    fees:[{label:'グラウンド代',amount:6600,payer:1},{label:'審判代',amount:5000,payer:1},{label:'ボール代',amount:1800,payer:4}],
+    fees:[{label:'グラウンド代',amount:6600,payer:0},{label:'審判代',amount:5000,payer:0},{label:'ボール代',amount:1800,payer:4}],
     cars:[
       {driver:2,kmpl:12,price:172,round:true,km:20.0,home:'川崎市中原区小杉町',parking:1200,hwyGo:820,hwyBack:820,
        stops:[{mid:3,where:'武蔵小杉駅'},{mid:4,where:'川崎市幸区鹿島田'},{mid:5,where:'川崎駅'}]},
@@ -245,7 +249,7 @@ function renderForms(){
   $('fees').innerHTML=S.fees.map((f,i)=>`<div class="row r-fee">
     <div><label>項目</label><input data-k="fees.${i}.label" value="${esc(f.label)}"></div>
     <div class="unit"><label>金額</label><input data-k="fees.${i}.amount" data-t="n" inputmode="numeric" value="${f.amount||''}" placeholder="0"><span>円</span></div>
-    <div><label>立て替えた人</label><select data-k="fees.${i}.payer" data-t="n">${opts(f.payer)}</select></div>
+    <div><label>支払った人</label><select data-k="fees.${i}.payer" data-t="n">${opts(f.payer).replace('選択…','経費係')}</select></div>
     <button type="button" class="x" data-act="del" data-list="fees" data-i="${i}" aria-label="削除">×</button></div>`).join('');
   $('trains').innerHTML=S.trains.length?S.trains.map((t,i)=>`<div class="row r-train">
     <div><label>乗った人</label><select data-k="trains.${i}.who" data-t="n">${opts(t.who)}</select></div>
@@ -305,12 +309,13 @@ function renderForms(){
     <div class="gas" id="gas${i}"></div></div>`).join(''):'<p class="hint">車はまだありません。</p>';
   renderTreasurer();
 }
-function renderTreasurer(){const t=document.getElementById('treasurer');t.innerHTML=opts(S.treasurer).replace('選択…','（なし）');}
+function renderTreasurer(){const t=document.getElementById('treasurer');t.innerHTML=opts(S.treasurer).replace('選択…','まだ決めていない');}
 
 function calc(){
   const paid={},parts={fee:0,gas:0,park:0,hwy:0,train:0};
+  const tid=S.members.some(m=>m.id==S.treasurer)?+S.treasurer:0;
   const add=(id,v)=>{if(!v)return;paid[id]=(paid[id]||0)+v};
-  S.fees.forEach(f=>{const a=+f.amount||0;parts.fee+=a;add(f.payer,a)});
+  S.fees.forEach(f=>{const a=+f.amount||0;parts.fee+=a;add(+f.payer||tid,a)});
   S.trains.forEach(t=>{const a=+t.amount||0;parts.train+=a;add(t.who,a)});
   S.cars.forEach(c=>{const g=Math.round(gasOf(c)),p=+c.parking||0,h=(+c.hwyGo||0)+(+c.hwyBack||0);parts.gas+=g;parts.park+=p;parts.hwy+=h;add(c.driver,g+p+h)});
   const total=Object.values(parts).reduce((a,b)=>a+b,0);
@@ -321,14 +326,14 @@ function calc(){
     else{share=Math.ceil(total/N/unit)*unit;on.forEach(m=>owe[m.id]=share)}
   }
   const collected=Object.values(owe).reduce((a,b)=>a+b,0);const surplus=collected-total;
-  const tid=S.members.some(m=>m.id==S.treasurer)?+S.treasurer:0;
   const ids=new Set([...S.members.map(m=>m.id),...Object.keys(paid).map(Number)].filter(Boolean));
   const rows=[...ids].map(id=>{const p=paid[id]||0,o=owe[id]||0;let net=p-o;if(id===tid)net+=surplus;return{id,p,o,net,on:!!S.members.find(m=>m.id===id&&m.on)}});
   const unassigned=paid[0]||0;
-  const cred=rows.filter(r=>r.net>0).map(r=>({...r})).sort((a,b)=>b.net-a.net);
-  const debt=rows.filter(r=>r.net<0).map(r=>({...r,net:-r.net})).sort((a,b)=>b.net-a.net);
-  const tx=[];let ci=0;
-  for(const d of debt){while(d.net>0&&ci<cred.length){const c=cred[ci];const v=Math.min(d.net,c.net);tx.push({from:d.id,to:c.id,v});d.net-=v;c.net-=v;if(c.net<=0)ci++}}
+  // 経費係方式：全員が経費係とだけやりとりする
+  const others=rows.filter(r=>r.id!==tid);
+  const pay=tid?others.filter(r=>r.net<0).map(r=>({id:r.id,v:-r.net})):[];
+  const back=tid?others.filter(r=>r.net>0).map(r=>({id:r.id,v:r.net})):[];
+  const tx={pay,back,inSum:pay.reduce((a,b)=>a+b.v,0),outSum:back.reduce((a,b)=>a+b.v,0)};
   return{parts,total,N,share,rows,tx,surplus,tid,unassigned};
 }
 
@@ -340,8 +345,13 @@ function renderResult(){
   $('sShare').textContent=sh;$('mShare').textContent=sh;
   $('bar').innerHTML=Object.keys(R.parts).filter(k=>R.parts[k]>0).map(k=>`<span style="flex:0 0 ${R.parts[k]/R.total*100}%;background:${COLORS[k]}"></span>`).join('');
   $('leg').innerHTML=Object.keys(R.parts).filter(k=>R.parts[k]>0).map(k=>`<span><i style="background:${COLORS[k]}"></i>${LABEL[k]} <span class="num">${yen(R.parts[k])}</span></span>`).join('')||'<span>費用を入力するとここに内訳が出ます</span>';
-  $('tx').innerHTML=R.tx.length?R.tx.map(t=>`<li><span>${esc(nm(t.from))} → ${esc(nm(t.to))}</span><span class="num">${yen(t.v)}</span></li>`).join(''):'<li><span class="note">支払いが必要な人はいません。</span></li>';
-  $('tbl').innerHTML=R.rows.filter(r=>r.on||r.p).map(r=>`<tr class="${r.on?'':'off'}"><td>${esc(nm(r.id))}${r.on?'':'（不参加）'}${r.id===R.tid&&R.surplus?' 会計':''}</td><td class="num">${yen(r.p)}</td><td class="num">${yen(r.o)}</td><td class="num ${r.net>0?'pos':r.net<0?'neg':''}">${r.net>0?'受取 '+yen(r.net):r.net<0?'支払 '+yen(-r.net):'0円'}</td></tr>`).join('');
+  const li=(arr,f)=>arr.length?'<ul class="tx">'+arr.map(t=>`<li><span>${f(esc(nm(t.id)))}</span><span class="num">${yen(t.v)}</span></li>`).join('')+'</ul>':'<p class="note">いません</p>';
+  const T=esc(nm(R.tid));
+  $('tx').innerHTML=!R.tid?'<p class="warn">経費係を選ぶと、誰がいくら払うか・受け取るかが出ます。</p>':
+    `<p class="tx-h">経費係（${T}）に払う</p>`+li(R.tx.pay,n=>`${n} → ${T}`)+
+    `<p class="tx-h">経費係（${T}）から受け取る（立て替えた分）</p>`+li(R.tx.back,n=>`${T} → ${n}`)+
+    `<div class="tbal"><span>集める合計 <b class="num">${yen(R.tx.inSum)}</b></span><span>返す合計 <b class="num">${yen(R.tx.outSum)}</b></span></div>`;
+  $('tbl').innerHTML=R.rows.filter(r=>r.on||r.p).map(r=>`<tr class="${r.on?'':'off'}"><td>${esc(nm(r.id))}${r.on?'':'（不参加）'}${r.id===R.tid?'（経費係）':''}</td><td class="num">${yen(r.p)}</td><td class="num">${yen(r.o)}</td><td class="num ${r.net>0?'pos':r.net<0?'neg':''}">${r.net>0?'受取 '+yen(r.net):r.net<0?'支払 '+yen(-r.net):'0円'}</td></tr>`).join('');
   S.cars.forEach((c,i)=>{const el=$('gas'+i);if(!el)return;const km=kmOf(c);const L=c.kmpl>0?km/c.kmpl:0;
     el.innerHTML=`ガソリン代 <b class="num">${yen(gasOf(c))}</b><br><span class="note">${kmText(c)}＝${km.toFixed(1)}km ÷ ${c.kmpl||0}km/L = ${L.toFixed(2)}L × ${c.price||0}円</span>`;
     const a=document.querySelector(`[data-maps="${i}"]`);if(a)a.href=mapsUrl(c);
@@ -349,8 +359,10 @@ function renderResult(){
   const lines=[`【${(S.date||'').replace(/-/g,'/')} 試合 経費精算】`,`合計 ${yen(R.total)} ÷ ${R.N}人 = 1人 ${sh}`,''];
   Object.keys(R.parts).forEach(k=>{if(R.parts[k])lines.push(`・${LABEL[k]} ${yen(R.parts[k])}`)});
   S.cars.forEach(c=>lines.push(`  └ ${nm(c.driver)}車 ${kmText(c)} ガソリン${yen(gasOf(c))}${+c.parking?' 駐車場'+yen(c.parking):''}${(+c.hwyGo||+c.hwyBack)?` 高速（行き${yen(+c.hwyGo||0)}・帰り${yen(+c.hwyBack||0)}）`:''}`));
-  lines.push('','■ 支払い');R.tx.forEach(t=>lines.push(`${nm(t.from)} → ${nm(t.to)}　${yen(t.v)}`));
-  if(R.surplus>0&&R.tid)lines.push('',`※端数 ${yen(R.surplus)} は${nm(R.tid)}さん（会計）が預かり`);
+  if(R.tid){lines.push('',`■ 経費係（${nm(R.tid)}）に払う`);R.tx.pay.forEach(t=>lines.push(`${nm(t.id)}　${yen(t.v)}`));
+    if(R.tx.back.length){lines.push('',`■ 経費係から受け取る（立替分）`);R.tx.back.forEach(t=>lines.push(`${nm(t.id)}　${yen(t.v)}`))}
+    if(R.surplus>0)lines.push('',`※端数 ${yen(R.surplus)} は経費係が預かり`)}
+  else lines.push('','※経費係が未選択です');
   if(R.unassigned)lines.push('',`※立て替えた人が未選択の費用 ${yen(R.unassigned)} があります`);
   $('summary').value=lines.join('\n');
   save();
