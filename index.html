@@ -35,8 +35,26 @@ input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--in);b
 input:focus,select:focus,button:focus-visible{outline:2px solid var(--clay);outline-offset:1px}
 input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--field2)}
 .row{display:grid;gap:8px;align-items:end;margin-bottom:8px}
-.mem{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.mem2{grid-column:2/3;display:grid;grid-template-columns:minmax(0,1fr) 8.5em;gap:8px}
+.drv{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-size:15px;cursor:pointer;margin:0;white-space:nowrap}
+.drv:has(input:checked){background:var(--field);border-color:var(--field);color:var(--chalk);font-weight:700}
+.mem{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px 8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.mem2{grid-column:2/4;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 8em;gap:8px}
+.stop{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;background:var(--card)}
+.stop-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
+.sn{width:28px;height:28px;border-radius:50%;background:var(--field);color:var(--chalk);display:grid;place-items:center;font:600 14px Oswald,sans-serif}
+.who{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:2px;background:var(--bg);border:1px solid var(--field2);border-radius:999px;padding:2px 2px 2px 12px;font-weight:700;font-size:15px}
+.chip button{min-height:32px;width:32px;padding:0;border:0;background:transparent;color:var(--sub);font-size:17px}
+.who select{width:auto;flex:1 1 9em;min-height:38px;padding:5px 8px;font-size:15px}
+.sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:13px;color:var(--sub);align-items:center}
+.sug button{min-height:32px;padding:3px 10px;font-size:14px}
+.trow{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;background:var(--bg)}
+.t1{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end}
+.t2{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end;margin-top:8px}
+.t2 .unit{flex:0 1 9.5em}.t2 .chk{min-height:44px}.t2 a{color:var(--field2);min-height:44px;display:inline-flex;align-items:center}
+:root[data-theme=dark] .t2 a{color:#7fd1a2}
+.t2 .amt{margin-left:auto;font-size:15px}
+.tag{font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:4px}
 .mem2 label{font-size:13px}
 .io{margin-top:12px}.io summary{cursor:pointer;color:var(--sub);font-size:15px;min-height:44px;display:flex;align-items:center}
 .io textarea{min-height:90px;margin:8px 0}
@@ -105,7 +123,7 @@ textarea{width:100%;font:14px/1.5 "Zen Kaku Gothic New",sans-serif;border:1px so
 .note{font-size:13px;color:var(--sub)}
 .mini{display:none}
 @media(max-width:959px){.mini{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;justify-content:space-between;align-items:center;gap:10px;background:var(--field);color:var(--chalk);padding:10px max(5vw,16px) calc(10px + env(safe-area-inset-bottom,0px))}.mini a{color:#ffb38a;font-weight:700}}
-@media(max-width:600px){.mem2{grid-column:1/-1;grid-template-columns:minmax(0,1fr) 7.5em}.r-fee{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.r-fee>:first-child{grid-column:1/-1}.r-stop{grid-template-columns:minmax(0,1fr) auto}.r-stop>:nth-child(2){grid-column:1/-1;grid-row:2}table{font-size:14px}th,td{padding:7px 3px}}
+@media(max-width:600px){.mem2{grid-column:1/-1;grid-template-columns:minmax(0,1fr) 7.5em}.mem2>:first-child{grid-column:1/-1}.t1{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.t1>:first-child{grid-column:1/3}.r-fee{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.r-fee>:first-child{grid-column:1/-1}.r-stop{grid-template-columns:minmax(0,1fr) auto}.r-stop>:nth-child(2){grid-column:1/-1;grid-row:2}table{font-size:14px}th,td{padding:7px 3px}}
 @media(prefers-reduced-motion:no-preference){.bar span{transition:flex-basis .3s}}
 </style>
 </head>
@@ -140,11 +158,11 @@ textarea{width:100%;font:14px/1.5 "Zen Kaku Gothic New",sans-serif;border:1px so
         <select id="treasurer" data-k="treasurer" data-t="n"></select>
         <p class="note">全員のお金をまとめて受け取り、立て替えた人に返す人です。</p>
       </div>
-      <p class="hint">チェックが入っている人で割り勘します。迎えに行く場所（家の住所や最寄り駅）と、車を持っている人は燃費を登録しておくと、配車のときに自動で入ります。名簿はこの端末に保存されます。</p>
+      <p class="hint">左のチェックが入っている人で割り勘します。当日車を出す人は「配車」にチェックすると、配車の欄に車が追加されます。住所・最寄り駅と、車を持っている人は燃費を登録しておくと、配車や電車賃のときに自動で入ります。名簿はこの端末に保存されます。</p>
       <div id="members"></div>
       <button type="button" class="add" data-act="addMember">＋ メンバーを追加</button>
       <details class="io"><summary>名簿を別の端末に移す</summary>
-        <p class="hint">「名簿をコピー」でLINEなどに貼り、移したい端末の下の欄に貼り付けて読み込みます。同じ名前の人は住所と燃費が上書きされます。</p>
+        <p class="hint">「名簿をコピー」でLINEなどに貼り、移したい端末の下の欄に貼り付けて読み込みます。同じ名前の人は住所・最寄り駅・燃費が上書きされます。</p>
         <button type="button" id="btnExport">名簿をコピー</button>
         <textarea id="ioText" placeholder="コピーした名簿をここに貼り付け" aria-label="名簿の文字列"></textarea>
         <button type="button" id="btnImport">貼り付けた名簿を読み込む</button> <span class="note" id="ioMsg"></span>
@@ -160,16 +178,17 @@ textarea{width:100%;font:14px/1.5 "Zen Kaku Gothic New",sans-serif;border:1px so
 
     <section class="p">
       <h2>配車とガソリン代</h2>
-      <p class="hint">行き（運転手の家 → 迎えの場所 → グラウンド）と帰り（グラウンド → 送る場所 → 到着地）の道のり ÷ 燃費 × ガソリン単価で計算します。帰りが行きと同じなら行き×2で計算します。駐車場代・高速代は運転手の立て替えとして扱います。</p>
+      <p class="hint">車はメンバー欄の「配車」にチェックした人の分が並びます。乗せる人を1人で選んだ場所は、その人の住所まで迎えに行きます。何人かを駅でまとめて拾うときは、場所の候補から駅を選んでください。行き（運転手の家 → 迎えの場所 → グラウンド）と帰り（グラウンド → 送る場所 → 到着地）の道のり ÷ 燃費 × ガソリン単価で計算します。帰りが行きと同じなら行き×2で計算します。駐車場代・高速代は運転手の立て替えとして扱います。</p>
       <div id="cars"></div>
-      <button type="button" class="add" data-act="addCar">＋ 車を追加</button>
     </section>
 
     <section class="p">
       <h2>電車賃</h2>
-      <p class="hint">電車で来た人の往復運賃。本人の立て替えとして精算します。</p>
+      <p class="hint">電車に乗った人の運賃。本人の立て替えとして精算します。車で拾ってもらう駅が自分の最寄り駅と違う人の分は、下のボタンで配車から区間を作れます。運賃は「運賃を調べる」（Yahoo!乗換案内）で確認して入れてください。</p>
+      <button type="button" class="pri" data-act="genTrains" style="width:100%;margin-bottom:6px">配車から電車の区間を作る</button>
+      <p class="msg" id="genMsg"></p>
       <div id="trains"></div>
-      <button type="button" class="add" data-act="addTrain">＋ 電車賃を追加</button>
+      <button type="button" class="add" data-act="addTrain">＋ 電車賃を追加（グラウンドまで電車の人など）</button>
     </section>
   </main>
 
@@ -217,30 +236,62 @@ const LABEL={fee:'グラウンド・審判',gas:'ガソリン',park:'駐車場',
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const sample=()=>{
   const names=['佐藤','鈴木','高橋','田中','伊藤','渡辺','山本','中村','小林','加藤','吉田'];
-  const addrs=['品川区大井1丁目','川崎市中原区小杉町','武蔵小杉駅','川崎市幸区鹿島田','川崎駅','世田谷区桜新町','二子玉川駅','大田区田園調布','大井町駅','蒲田駅','横浜市港北区日吉本町'];
+  const addrs=['大田区大森北1丁目','川崎市中原区小杉町','川崎市中原区新丸子町','川崎市幸区鹿島田','川崎市川崎区砂子','世田谷区桜新町','世田谷区玉川','大田区田園調布','品川区東大井','大田区蒲田','横浜市港北区日吉本町'];
+  const stations=['大森駅','武蔵小杉駅','新丸子駅','鹿島田駅','川崎駅','桜新町駅','二子玉川駅','田園調布駅','大井町駅','蒲田駅','日吉駅'];
   const kmpls=[0,12,0,0,0,15,0,0,0,0,18];
   return {date:today(),ground:'東京都大田区東海3丁目',round:'10',treasurer:1,nextId:20,
-    members:names.map((n,i)=>({id:i+1,name:n,on:i!==10,addr:addrs[i],kmpl:kmpls[i]||0})),
+    members:names.map((n,i)=>({id:i+1,name:n,on:i!==10,addr:addrs[i],station:stations[i],kmpl:kmpls[i]||0})),
     fees:[{label:'グラウンド代',amount:6600,payer:0},{label:'審判代',amount:5000,payer:0},{label:'ボール代',amount:1800,payer:4}],
     cars:[
-      {driver:2,kmpl:12,price:172,round:true,km:20.0,home:'川崎市中原区小杉町',parking:1200,hwyGo:820,hwyBack:820,
-       stops:[{mid:3,where:'武蔵小杉駅'},{mid:4,where:'川崎市幸区鹿島田'},{mid:5,where:'川崎駅'}]},
-      {driver:6,kmpl:15,price:172,round:false,km:21.7,home:'世田谷区桜新町',parking:1200,hwyGo:0,hwyBack:0,back:{stops:[{mid:7,where:'二子玉川駅'}],end:'',km:24.0},
-       stops:[{mid:7,where:'二子玉川駅'},{mid:8,where:'大田区田園調布'}]}],
-    trains:[{who:9,amount:880},{who:10,amount:1040},{who:1,amount:760}]};
+      {driver:2,kmpl:12,price:172,round:true,km:19.8,home:'川崎市中原区小杉町',parking:1200,hwyGo:820,hwyBack:820,
+       stops:[{where:'武蔵小杉駅',mids:[3,4]},{where:'川崎駅',mids:[5]}],back:{stops:[],end:'',km:0}},
+      {driver:6,kmpl:15,price:172,round:false,km:23.7,home:'世田谷区桜新町',parking:1200,hwyGo:0,hwyBack:0,
+       stops:[{where:'二子玉川駅',mids:[7,8]}],back:{stops:[{where:'二子玉川駅',mids:[7]},{where:'大田区田園調布',mids:[8]}],end:'',km:35.3}}],
+    trains:[{who:3,from:'新丸子駅',to:'武蔵小杉駅',fare:140,round:true,auto:true},{who:4,from:'鹿島田駅',to:'武蔵小杉駅',fare:150,round:true,auto:true},
+      {who:8,from:'田園調布駅',to:'二子玉川駅',fare:180,round:false,auto:true},
+      {who:9,from:'大井町駅',to:'流通センター駅',fare:440,round:true},{who:10,from:'蒲田駅',to:'流通センター駅',fare:520,round:true},{who:1,from:'大森駅',to:'流通センター駅',fare:380,round:true}]};
 };
 const empty=()=>({date:today(),ground:S.ground||'',round:S.round||'10',treasurer:S.treasurer||0,nextId:S.nextId,members:S.members.map(m=>({...m,on:true})),
   fees:[{label:'グラウンド代',amount:0,payer:0},{label:'審判代',amount:0,payer:0}],cars:[],trains:[]});
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.members))S=sample();
-const migrate=()=>{S.members.forEach(m=>{m.addr??='';m.kmpl??=0});S.cars.forEach(c=>{c.back??={stops:[],end:'',km:0};if(c.hwyGo==null){c.hwyGo=+c.hwy||0;c.hwyBack=0;delete c.hwy}c.stops.forEach(s=>{if(s.mid==null){const mm=S.members.find(x=>x.name===s.who);s.mid=mm?mm.id:0}})})};
+const toStops=arr=>arr.map(s=>s.mids?s:{where:s.where||'',mids:s.mid?[+s.mid]:(s.who?[(S.members.find(x=>x.name===s.who)||{}).id].filter(Boolean):[])});
+const migrate=()=>{S.members.forEach(m=>{m.addr??='';m.kmpl??=0;if(m.station==null){m.station='';if(/駅$/.test(m.addr)){m.station=m.addr;m.addr=''}}});
+  S.trains.forEach(t=>{if(t.fare==null){t.fare=+t.amount||0;t.round=false;t.from='';t.to='';delete t.amount}});
+  S.cars.forEach(c=>{c.back??={stops:[],end:'',km:0};c.stops=toStops(c.stops);c.back.stops=toStops(c.back.stops)});S.cars.forEach(c=>{c.back??={stops:[],end:'',km:0};if(c.hwyGo==null){c.hwyGo=+c.hwy||0;c.hwyBack=0;delete c.hwy}})};
 migrate();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const yen=n=>Math.round(n).toLocaleString('ja-JP')+'円';
 const nm=id=>{const m=S.members.find(m=>m.id==id);return m?(m.name||'（名前なし）'):'未選択'};
+const driverOpts=(sel)=>{const ms=S.members.filter(m=>+m.kmpl>0||m.id==sel);return `<option value="0">${ms.length?'選択…':'燃費を登録した人がいません'}</option>`+ms.map(m=>`<option value="${m.id}" data-mid="${m.id}"${m.id==sel?' selected':''}>${esc(m.name||'（名前なし）')}</option>`).join('')};
 const opts=(sel)=>'<option value="0">選択…</option>'+S.members.map(m=>`<option value="${m.id}" data-mid="${m.id}"${m.id==sel?' selected':''}>${esc(m.name||'（名前なし）')}</option>`).join('');
+const mem=id=>S.members.find(x=>x.id==id);
+const stName=m=>{const s=String(m&&m.station||'').trim();return s?(/駅$/.test(s)?s:s+'駅'):''};
+const pickAt=m=>(m&&m.addr)||stName(m)||'';
+const fareOf=t=>(+t.fare||0)*(t.round?2:1);
+const stopsOf=(c,dir)=>dir==='back'?(c.round?c.stops.slice().reverse():c.back.stops):c.stops;
+const yahooUrl=t=>'https://transit.yahoo.co.jp/search/result?from='+encodeURIComponent(String(t.from).replace(/駅$/,''))+'&to='+encodeURIComponent(String(t.to).replace(/駅$/,''));
+const routeText=(c,dir)=>stopsOf(c,dir).map(s=>`${s.where||'場所未入力'}（${s.mids.map(nm).join('・')||'—'}）`).join(' → ');
+function personOpts(c,dir){
+  const used=new Set([...S.cars.flatMap(x=>stopsOf(x,dir).flatMap(s=>s.mids)),...S.cars.map(x=>+x.driver)]);
+  const ms=S.members.filter(m=>m.on&&m.id!=c.driver&&!used.has(m.id));
+  return `<option value="0">＋ ${dir==='back'?'送る':'乗せる'}人を追加</option>`+ms.map(m=>`<option value="${m.id}">${esc(m.name||'（名前なし）')}</option>`).join('');
+}
+function stopsHtml(c,i,dir){
+  const base=dir==='back'?`cars.${i}.back.stops`:`cars.${i}.stops`;const list=dir==='back'?c.back.stops:c.stops;
+  return list.map((s,j)=>{
+    const cand=[];s.mids.forEach(id=>{const m=mem(id);if(!m)return;const st=stName(m);if(st&&!cand.some(x=>x.v===st))cand.push({v:st,l:st});if(m.addr&&!cand.some(x=>x.v===m.addr))cand.push({v:m.addr,l:(m.name||'')+'さんの家'})});
+    const sug=cand.filter(x=>x.v!==s.where);
+    return `<div class="stop">
+      <div class="stop-h"><span class="sn">${j+1}</span><input data-k="${base}.${j}.where" value="${esc(s.where)}" placeholder="駅名・住所（例：武蔵小杉駅）" aria-label="場所">
+        <button type="button" class="x" data-act="delStop" data-dir="${dir}" data-i="${i}" data-j="${j}" aria-label="この場所を削除">×</button></div>
+      <div class="who">${s.mids.map(id=>`<span class="chip">${esc(nm(id))}<button type="button" data-act="rmPerson" data-dir="${dir}" data-i="${i}" data-j="${j}" data-m="${id}" aria-label="${esc(nm(id))}を外す">×</button></span>`).join('')}
+        <select data-addp="${dir}" data-i="${i}" data-j="${j}" aria-label="人を追加">${personOpts(c,dir)}</select></div>
+      ${sug.length?`<div class="sug">場所の候補：${sug.map(x=>`<button type="button" data-act="setWhere" data-dir="${dir}" data-i="${i}" data-j="${j}" data-val="${esc(x.v)}">${esc(x.l)}</button>`).join('')}</div>`:''}
+    </div>`}).join('');
+}
 const kmOf=c=>c.round?(+c.km||0)*2:(+c.km||0)+(+(c.back&&c.back.km)||0);
 const kmText=c=>c.round?`行き${(+c.km||0).toFixed(1)}km×2`:`行き${(+c.km||0).toFixed(1)}km＋帰り${(+c.back.km||0).toFixed(1)}km`;
 const gasOf=c=>c.kmpl>0?kmOf(c)/c.kmpl*(+c.price||0):0;
@@ -252,9 +303,11 @@ function renderForms(){
   $('members').innerHTML=S.members.map((m,i)=>`<div class="mem">
     <input type="checkbox" data-k="members.${i}.on" data-t="b" aria-label="参加"${m.on?' checked':''}>
     <div class="nm${m.id==S.treasurer?' t':''}"><input data-k="members.${i}.name" data-mname="${m.id}" value="${esc(m.name)}" placeholder="名前" aria-label="名前">${m.id==S.treasurer?'<span class="badge">経費係</span>':''}</div>
+    <label class="drv"><input type="checkbox" data-drive="${m.id}"${S.cars.some(c=>c.driver==m.id)?' checked':''}> 配車</label>
     <button type="button" class="x" data-act="del" data-list="members" data-i="${i}" aria-label="削除">×</button>
     <div class="mem2">
-      <div><label>迎え・出発の場所</label><input data-k="members.${i}.addr" value="${esc(m.addr)}" placeholder="家の住所 or 最寄り駅"></div>
+      <div><label>住所</label><input data-k="members.${i}.addr" value="${esc(m.addr)}" placeholder="例：川崎市幸区鹿島田"></div>
+      <div><label>最寄り駅</label><input data-k="members.${i}.station" value="${esc(m.station)}" placeholder="例：鹿島田駅"></div>
       <div class="unit"><label>車の燃費</label><input data-k="members.${i}.kmpl" data-t="n" inputmode="decimal" value="${m.kmpl||''}" placeholder="車なし"><span>km/L</span></div>
     </div></div>`).join('');
   $('fees').innerHTML=S.fees.map((f,i)=>`<div class="row r-fee">
@@ -262,25 +315,31 @@ function renderForms(){
     <div class="unit"><label>金額</label><input data-k="fees.${i}.amount" data-t="n" inputmode="numeric" value="${f.amount||''}" placeholder="0"><span>円</span></div>
     <div><label>支払った人</label><select data-k="fees.${i}.payer" data-t="n">${opts(f.payer).replace('選択…','経費係')}</select></div>
     <button type="button" class="x" data-act="del" data-list="fees" data-i="${i}" aria-label="削除">×</button></div>`).join('');
-  $('trains').innerHTML=S.trains.length?S.trains.map((t,i)=>`<div class="row r-train">
-    <div><label>乗った人</label><select data-k="trains.${i}.who" data-t="n">${opts(t.who)}</select></div>
-    <div class="unit"><label>往復運賃</label><input data-k="trains.${i}.amount" data-t="n" inputmode="numeric" value="${t.amount||''}" placeholder="0"><span>円</span></div>
-    <button type="button" class="x" data-act="del" data-list="trains" data-i="${i}" aria-label="削除">×</button></div>`).join(''):'<p class="hint">電車で来た人はまだいません。</p>';
+  $('trains').innerHTML=S.trains.length?S.trains.map((t,i)=>`<div class="trow">
+    <div class="t1">
+      <div><label>乗った人${t.auto?'<span class="tag">配車から</span>':''}</label><select data-k="trains.${i}.who" data-t="n">${opts(t.who)}</select></div>
+      <div><label>乗った駅</label><input data-k="trains.${i}.from" value="${esc(t.from)}" placeholder="例：新丸子駅"></div>
+      <div><label>降りた駅</label><input data-k="trains.${i}.to" value="${esc(t.to)}" placeholder="例：武蔵小杉駅"></div>
+      <button type="button" class="x" data-act="del" data-list="trains" data-i="${i}" aria-label="削除">×</button>
+    </div>
+    <div class="t2">
+      <div class="unit"><label>片道運賃</label><input data-k="trains.${i}.fare" data-t="n" inputmode="numeric" value="${t.fare||''}" placeholder="0"><span>円</span></div>
+      <label class="chk"><input type="checkbox" data-k="trains.${i}.round" data-t="b"${t.round?' checked':''}> 往復</label>
+      <a href="${esc(yahooUrl(t))}" target="_blank" rel="noopener" data-yahoo="${i}"${t.from&&t.to?'':' hidden'}>運賃を調べる</a>
+      <span class="amt">計 <b class="num" id="tamt${i}">${yen(fareOf(t))}</b></span>
+    </div></div>`).join(''):'<p class="hint">電車に乗った人はまだいません。</p>';
   $('cars').innerHTML=S.cars.length?S.cars.map((c,i)=>`<div class="car">
     <h3>${i+1}台目 <button type="button" class="x" data-act="del" data-list="cars" data-i="${i}" aria-label="この車を削除">×</button></h3>
     <div class="g3">
-      <div><label>運転手</label><select data-k="cars.${i}.driver" data-t="n">${opts(c.driver)}</select></div>
+      <div><label>運転手</label><select data-k="cars.${i}.driver" data-t="n">${driverOpts(c.driver)}</select></div>
       <div class="unit"><label>燃費</label><input data-k="cars.${i}.kmpl" data-t="n" inputmode="decimal" value="${c.kmpl||''}"><span>km/L</span></div>
       <div class="unit"><label>ガソリン単価</label><input data-k="cars.${i}.price" data-t="n" inputmode="numeric" value="${c.price||''}"><span>円/L</span></div>
     </div>
     <div class="route">
-      <label>出発地（運転手を選ぶと登録した場所が入ります）</label><input data-k="cars.${i}.home" value="${esc(c.home)}" placeholder="例：川崎市中原区小杉町">
-      <p class="hint" style="margin:10px 0 4px">迎えに行く場所（順番通り）</p>
-      ${c.stops.map((s,j)=>`<div class="row r-stop">
-        <div><select data-k="cars.${i}.stops.${j}.mid" data-t="n" aria-label="誰を">${opts(s.mid).replace('選択…','誰を迎えに？')}</select></div>
-        <div><input data-k="cars.${i}.stops.${j}.where" value="${esc(s.where)}" placeholder="家の住所・駅名" aria-label="場所"></div>
-        <button type="button" class="x" data-act="delStop" data-i="${i}" data-j="${j}" aria-label="削除">×</button></div>`).join('')}
-      <button type="button" class="add" data-act="addStop" data-i="${i}">＋ 迎えに行く場所を追加</button>
+      <label>出発地</label><input data-k="cars.${i}.home" value="${esc(c.home)}" placeholder="例：川崎市中原区小杉町">
+      <p class="hint" style="margin:10px 0 4px">迎えに行く場所（順番通り）。同じ場所で何人も乗せるときは、1つの場所に人を追加してください。</p>
+      ${stopsHtml(c,i,'go')}
+      <button type="button" class="add" data-act="addStop" data-dir="go" data-i="${i}">＋ 迎えに行く場所を追加</button>
       <div class="end">→ グラウンド</div>
     </div>
     <div class="dist">
@@ -295,12 +354,9 @@ function renderForms(){
       <div class="route">
         <div class="end">グラウンド →</div>
         <p class="hint" style="margin:0 0 4px">送り届ける場所（順番通り）</p>
-        ${c.back.stops.map((s,j)=>`<div class="row r-stop">
-          <div><select data-k="cars.${i}.back.stops.${j}.mid" data-t="n" aria-label="誰を">${opts(s.mid).replace('選択…','誰を送る？')}</select></div>
-          <div><input data-k="cars.${i}.back.stops.${j}.where" value="${esc(s.where)}" placeholder="家の住所・駅名" aria-label="場所"></div>
-          <button type="button" class="x" data-act="delBackStop" data-i="${i}" data-j="${j}" aria-label="削除">×</button></div>`).join('')}
+        ${stopsHtml(c,i,'back')}
         <div class="rowbtn">
-          <button type="button" class="add" data-act="addBackStop" data-i="${i}">＋ 送り届ける場所を追加</button>
+          <button type="button" class="add" data-act="addStop" data-dir="back" data-i="${i}">＋ 送り届ける場所を追加</button>
           <button type="button" class="add" data-act="revStops" data-i="${i}">行きの逆順を入れる</button>
         </div>
         <label style="margin-top:10px">到着地（空欄なら出発地に戻る）</label><input data-k="cars.${i}.back.end" value="${esc(c.back.end)}" placeholder="${esc(c.home||'出発地と同じ')}">
@@ -317,7 +373,7 @@ function renderForms(){
       <div class="unit"><label>高速代（行き）</label><input data-k="cars.${i}.hwyGo" data-t="n" inputmode="numeric" value="${c.hwyGo||''}" placeholder="0"><span>円</span></div>
       <div class="unit"><label>高速代（帰り）</label><input data-k="cars.${i}.hwyBack" data-t="n" inputmode="numeric" value="${c.hwyBack||''}" placeholder="0"><span>円</span></div>
     </div>
-    <div class="gas" id="gas${i}"></div></div>`).join(''):'<p class="hint">車はまだありません。</p>';
+    <div class="gas" id="gas${i}"></div></div>`).join(''):'<p class="hint">車はまだありません。メンバー欄で当日車を出す人の「配車」にチェックしてください。</p>';
   renderTreasurer();
 }
 function renderTreasurer(){const t=document.getElementById('treasurer');t.innerHTML=opts(S.treasurer).replace('選択…','まだ決めていない');}
@@ -327,7 +383,7 @@ function calc(){
   const tid=S.members.some(m=>m.id==S.treasurer)?+S.treasurer:0;
   const add=(id,v)=>{if(!v)return;paid[id]=(paid[id]||0)+v};
   S.fees.forEach(f=>{const a=+f.amount||0;parts.fee+=a;add(+f.payer||tid,a)});
-  S.trains.forEach(t=>{const a=+t.amount||0;parts.train+=a;add(t.who,a)});
+  S.trains.forEach(t=>{const a=fareOf(t);parts.train+=a;add(t.who,a)});
   S.cars.forEach(c=>{const g=Math.round(gasOf(c)),p=+c.parking||0,h=(+c.hwyGo||0)+(+c.hwyBack||0);parts.gas+=g;parts.park+=p;parts.hwy+=h;add(c.driver,g+p+h)});
   const total=Object.values(parts).reduce((a,b)=>a+b,0);
   const on=S.members.filter(m=>m.on);const N=on.length;const unit=+S.round||1;
@@ -364,6 +420,7 @@ function renderResult(){
     `<p class="tx-h">経費係（${T}）から受け取る（立て替えた分）</p>`+li(R.tx.back,n=>`${T} → ${n}`)+
     `<div class="tbal"><span>集める合計 <b class="num">${yen(R.tx.inSum)}</b></span><span>返す合計 <b class="num">${yen(R.tx.outSum)}</b></span></div>`;
   $('tbl').innerHTML=R.rows.filter(r=>r.on||r.p).map(r=>`<tr class="${r.on?'':'off'}"><td>${esc(nm(r.id))}${r.on?'':'（不参加）'}${r.id===R.tid?'（経費係）':''}</td><td class="num">${yen(r.p)}</td><td class="num">${yen(r.o)}</td><td class="num ${r.net>0?'pos':r.net<0?'neg':''}">${r.net>0?'受取 '+yen(r.net):r.net<0?'支払 '+yen(-r.net):'0円'}</td></tr>`).join('');
+  S.trains.forEach((t,i)=>{const a=$('tamt'+i);if(a)a.textContent=yen(fareOf(t));const y=document.querySelector(`[data-yahoo="${i}"]`);if(y){y.href=yahooUrl(t);y.hidden=!(t.from&&t.to)}});
   S.cars.forEach((c,i)=>{const el=$('gas'+i);if(!el)return;const km=kmOf(c);const L=c.kmpl>0?km/c.kmpl:0;
     el.innerHTML=`ガソリン代 <b class="num">${yen(gasOf(c))}</b><br><span class="note">${kmText(c)}＝${km.toFixed(1)}km ÷ ${c.kmpl||0}km/L = ${L.toFixed(2)}L × ${c.price||0}円</span>`;
     const a=document.querySelector(`[data-maps="${i}"]`);if(a)a.href=mapsUrl(c);
@@ -371,6 +428,8 @@ function renderResult(){
   const lines=[`【${(S.date||'').replace(/-/g,'/')} 試合 経費精算】`,`合計 ${yen(R.total)} ÷ ${R.N}人 = 1人 ${sh}`,''];
   Object.keys(R.parts).forEach(k=>{if(R.parts[k])lines.push(`・${LABEL[k]} ${yen(R.parts[k])}`)});
   S.cars.forEach(c=>lines.push(`  └ ${nm(c.driver)}車 ${kmText(c)} ガソリン${yen(gasOf(c))}${+c.parking?' 駐車場'+yen(c.parking):''}${(+c.hwyGo||+c.hwyBack)?` 高速（行き${yen(+c.hwyGo||0)}・帰り${yen(+c.hwyBack||0)}）`:''}`));
+  const legs=S.trains.filter(t=>t.from&&t.to&&fareOf(t));if(legs.length){lines.push('','■ 電車');legs.forEach(t=>lines.push(`${nm(t.who)}　${t.from}→${t.to}${t.round?' 往復':''} ${yen(fareOf(t))}`))}
+  if(S.cars.length){lines.push('','■ 配車');S.cars.forEach(c=>{lines.push(`${nm(c.driver)}車`);if(c.stops.length)lines.push(`  行き：${routeText(c,'go')}`);if(stopsOf(c,'back').length)lines.push(`  帰り：${routeText(c,'back')}`)})}
   if(R.tid){lines.push('',`■ 経費係（${nm(R.tid)}）に払う`);R.tx.pay.forEach(t=>lines.push(`${nm(t.id)}　${yen(t.v)}`));
     if(R.tx.back.length){lines.push('',`■ 経費係から受け取る（立替分）`);R.tx.back.forEach(t=>lines.push(`${nm(t.id)}　${yen(t.v)}`))}
     if(R.surplus>0)lines.push('',`※端数 ${yen(R.surplus)} は経費係が預かり`)}
@@ -386,38 +445,61 @@ document.addEventListener('input',e=>{const el=e.target;const k=el.dataset&&el.d
   setPath(k,v);
   if(/^cars\.\d+\.round$/.test(k)){el.closest('.car').querySelector('.back').hidden=v}
   if(el.dataset.mname){document.querySelectorAll(`option[data-mid="${el.dataset.mname}"]`).forEach(o=>o.textContent=v||'（名前なし）')}
+  if(el.dataset.mname||/^members\.\d+\.kmpl$/.test(k)){document.querySelectorAll('select[data-k$=".driver"]').forEach(d=>{const i=d.dataset.k.split('.')[1];d.innerHTML=driverOpts(S.cars[i].driver)})}
   renderResult()});
-document.addEventListener('change',e=>{const el=e.target;if(el.tagName!=='SELECT')return;const k=el.dataset.k||'';let m;
-  const mem=id=>S.members.find(x=>x.id==id);
+const newCar=id=>{const d=mem(id)||{};return{driver:id,kmpl:+d.kmpl||12,price:172,round:true,km:0,home:d.addr||stName(d)||'',parking:0,hwyGo:0,hwyBack:0,stops:[],back:{stops:[],end:'',km:0}}};
+document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||!el.dataset.drive)return;const id=+el.dataset.drive;
+  if(el.checked){if(!S.cars.some(c=>c.driver==id)){S.cars.push(newCar(id));const m=mem(id);if(m)m.on=true}}
+  else S.cars=S.cars.filter(c=>c.driver!=id);
+  renderForms();renderResult()});
+document.addEventListener('change',e=>{const el=e.target;if(el.tagName!=='SELECT')return;const k=(el.dataset&&el.dataset.k)||'';let m;
   if(k==='treasurer')renderForms();
-  else if(m=k.match(/^cars\.(\d+)\.driver$/)){const c=S.cars[m[1]],d=mem(c.driver);if(d){if(d.addr)c.home=d.addr;if(d.kmpl)c.kmpl=d.kmpl}renderForms()}
-  else if(m=k.match(/^cars\.(\d+)\.back\.stops\.(\d+)\.mid$/)){const st=S.cars[m[1]].back.stops[m[2]],p=mem(st.mid);if(p&&p.addr)st.where=p.addr;renderForms()}
-  else if(m=k.match(/^cars\.(\d+)\.stops\.(\d+)\.mid$/)){const st=S.cars[m[1]].stops[m[2]],p=mem(st.mid);if(p&&p.addr)st.where=p.addr;renderForms()}
+  else if(m=k.match(/^cars\.(\d+)\.driver$/)){const c=S.cars[m[1]],d=mem(c.driver);if(d){const h=d.addr||stName(d);if(h)c.home=h;if(d.kmpl)c.kmpl=d.kmpl}renderForms()}
+  else if(el.dataset.addp){const c=S.cars[el.dataset.i],list=el.dataset.addp==='back'?c.back.stops:c.stops,st=list[el.dataset.j],id=+el.value;
+    if(id&&!st.mids.includes(id)){st.mids.push(id);if(!st.where)st.where=pickAt(mem(id))}renderForms()}
+  else if(/^cars\.\d+\.round$/.test(k)||/^members\.\d+\.on$/.test(k)){}
   renderResult()});
 document.getElementById('btnExport').addEventListener('click',async()=>{const t=document.getElementById('ioText'),msg=document.getElementById('ioMsg');
-  t.value=JSON.stringify({kusayakyu:1,members:S.members.map(({name,addr,kmpl})=>({name,addr,kmpl}))});
+  t.value=JSON.stringify({kusayakyu:1,members:S.members.map(({name,addr,station,kmpl})=>({name,addr,station,kmpl}))});
   try{await navigator.clipboard.writeText(t.value);msg.textContent='コピーしました'}catch(e){t.select();msg.textContent='欄の文字を選択してコピーしてください'}});
 document.getElementById('btnImport').addEventListener('click',()=>{const msg=document.getElementById('ioMsg');
   try{const d=JSON.parse(document.getElementById('ioText').value);if(!d||!Array.isArray(d.members))throw 0;let add=0,up=0;
-    d.members.forEach(r=>{const name=String(r.name||'').trim();if(!name)return;const addr=String(r.addr||''),kmpl=Number(r.kmpl)||0;
-      const ex=S.members.find(x=>x.name===name);if(ex){ex.addr=addr;ex.kmpl=kmpl;up++}else{S.members.push({id:S.nextId++,name,on:true,addr,kmpl});add++}});
+    d.members.forEach(r=>{const name=String(r.name||'').trim();if(!name)return;const addr=String(r.addr||''),station=String(r.station||''),kmpl=Number(r.kmpl)||0;
+      const ex=S.members.find(x=>x.name===name);if(ex){ex.addr=addr;ex.station=station;ex.kmpl=kmpl;up++}else{S.members.push({id:S.nextId++,name,on:true,addr,station,kmpl});add++}});
     renderForms();renderResult();msg.textContent=`追加${add}人・更新${up}人`}
   catch(e){msg.textContent='読み込めませんでした。「名簿をコピー」した文字をそのまま貼ってください'}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,i=+b.dataset.i;
-  if(a==='addMember')S.members.push({id:S.nextId++,name:'',on:true});
+  if(a==='addMember')S.members.push({id:S.nextId++,name:'',on:true,addr:'',station:'',kmpl:0});
   if(a==='addFee')S.fees.push({label:'',amount:0,payer:0});
-  if(a==='addTrain')S.trains.push({who:0,amount:0});
-  if(a==='addCar')S.cars.push({driver:0,kmpl:12,price:172,round:true,km:0,home:'',parking:0,hwyGo:0,hwyBack:0,stops:[],back:{stops:[],end:'',km:0}});
-  if(a==='addBackStop')S.cars[i].back.stops.push({mid:0,where:''});
-  if(a==='delBackStop')S.cars[i].back.stops.splice(+b.dataset.j,1);
-  if(a==='revStops')S.cars[i].back.stops=S.cars[i].stops.slice().reverse().map(s=>({...s}));
-  if(a==='addStop')S.cars[i].stops.push({mid:0,where:''});
-  if(a==='delStop')S.cars[i].stops.splice(+b.dataset.j,1);
-  if(a==='del')S[b.dataset.list].splice(i,1);
+  if(a==='addTrain')S.trains.push({who:0,from:'',to:'',fare:0,round:true});
+  const L=()=>b.dataset.dir==='back'?S.cars[i].back.stops:S.cars[i].stops;
+  if(a==='revStops')S.cars[i].back.stops=S.cars[i].stops.slice().reverse().map(s=>({where:s.where,mids:s.mids.slice()}));
+  if(a==='addStop')L().push({where:'',mids:[]});
+  if(a==='delStop')L().splice(+b.dataset.j,1);
+  if(a==='rmPerson'){const st=L()[b.dataset.j];st.mids=st.mids.filter(x=>x!=b.dataset.m)}
+  if(a==='setWhere')L()[b.dataset.j].where=b.dataset.val;
+  if(a==='genTrains')genTrains();
+  if(a==='del'){const gone=S[b.dataset.list].splice(i,1)[0];if(b.dataset.list==='members'&&gone)S.cars=S.cars.filter(c=>c.driver!=gone.id)}
   if(a==='route'){await autoRoute(i,b.dataset.dir==='back');return}
   renderForms();renderResult();
   if(a==='addMember'){const ins=document.querySelectorAll('#members input[data-mname]');ins[ins.length-1].focus()}});
 
+// 車で拾う／降ろす駅が本人の最寄り駅と違う人の電車区間を作る（入力済みの運賃は引き継ぐ）
+function genTrains(){
+  const go=[],bk=[];
+  S.cars.forEach(c=>{
+    c.stops.forEach(s=>s.mids.forEach(id=>{const st=stName(mem(id));if(st&&/駅$/.test(s.where.trim())&&s.where.trim()!==st)go.push({who:id,from:st,to:s.where.trim()})}));
+    stopsOf(c,'back').forEach(s=>s.mids.forEach(id=>{const st=stName(mem(id));if(st&&/駅$/.test(s.where.trim())&&s.where.trim()!==st)bk.push({who:id,from:s.where.trim(),to:st})}));
+  });
+  const rows=[];
+  go.forEach(g=>{const k=bk.findIndex(b=>b.who===g.who&&b.from===g.to&&b.to===g.from);if(k>=0){bk.splice(k,1);rows.push({...g,round:true})}else rows.push({...g,round:false})});
+  bk.forEach(b=>rows.push({...b,round:false}));
+  const old=S.trains.filter(t=>t.auto);
+  const keep=S.trains.filter(t=>!t.auto);
+  S.trains=[...rows.map(r=>{const o=old.find(t=>t.who===r.who&&t.from===r.from&&t.to===r.to);return{...r,fare:o?o.fare:0,auto:true}}),...keep];
+  const n=rows.length,miss=S.trains.filter(t=>t.auto&&!t.fare).length;
+  document.getElementById('genMsg').textContent=n?`${n}件の区間を作りました。${miss?`運賃が未入力の区間が${miss}件あります。「運賃を調べる」で確認して入れてください。`:''}`:'最寄り駅と違う駅で乗り降りする人はいません（メンバーの最寄り駅が登録されているか確認してください）。';
+}
 const getJ=async u=>{const r=await fetch(u);if(!r.ok)throw new Error('地図サービスが応答しません');return r.json()};
 const d2=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2;
 // 戻り値 {c:[経度,緯度], name:表示名}。prev は一つ前の地点（同名の駅が複数あるとき近い方を選ぶ）
