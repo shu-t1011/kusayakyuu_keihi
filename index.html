@@ -88,7 +88,13 @@ td.pos{color:var(--field2);font-weight:700}td.neg{color:var(--clay);font-weight:
 :root[data-theme=dark] td.pos{color:#7fd1a2}
 tr.off td{color:var(--sub)}
 .tx{list-style:none;padding:0;margin:0}
-.tsel{margin-bottom:12px}
+.tbox{background:var(--field);color:var(--chalk);border-radius:10px;padding:12px 14px;margin:8px 0 14px}
+.tbox label{color:var(--chalk);font-weight:700;font-size:16px;margin-bottom:6px}
+.tbox select{font-weight:700}
+.tbox .note{color:#cfe0d4;margin:6px 0 0}
+.tname{font-size:16px;margin:0 0 4px}.tname b{font-size:20px}
+.nm{position:relative}.nm.t input{padding-right:5.5em;border-color:var(--field2);font-weight:700}
+.badge{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:var(--field);color:var(--chalk);font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px;pointer-events:none}
 .tx-h{font-size:15px;font-weight:700;margin:14px 0 6px}
 .tbal{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--sub);margin-top:8px}
 .warn{border:1px solid var(--clay);color:var(--clay);border-radius:8px;padding:10px 12px;font-size:15px}
@@ -129,6 +135,11 @@ textarea{width:100%;font:14px/1.5 "Zen Kaku Gothic New",sans-serif;border:1px so
 
     <section class="p">
       <h2>メンバー</h2>
+      <div class="tbox">
+        <label for="treasurer">経費係</label>
+        <select id="treasurer" data-k="treasurer" data-t="n"></select>
+        <p class="note">全員のお金をまとめて受け取り、立て替えた人に返す人です。</p>
+      </div>
       <p class="hint">チェックが入っている人で割り勘します。迎えに行く場所（家の住所や最寄り駅）と、車を持っている人は燃費を登録しておくと、配車のときに自動で入ります。名簿はこの端末に保存されます。</p>
       <div id="members"></div>
       <button type="button" class="add" data-act="addMember">＋ メンバーを追加</button>
@@ -174,7 +185,7 @@ textarea{width:100%;font:14px/1.5 "Zen Kaku Gothic New",sans-serif;border:1px so
     </div>
 
     <h2>経費係とのやりとり</h2>
-    <div class="tsel"><label for="treasurer">経費係（全員のお金をまとめて受け取り・支払いをする人）</label><select id="treasurer" data-k="treasurer" data-t="n"></select></div>
+    <p class="tname" id="tname"></p>
     <div id="tx"></div>
 
     <h2>一人ずつの内訳</h2>
@@ -240,7 +251,7 @@ function renderForms(){
   $('date').value=S.date||'';$('ground').value=S.ground||'';$('round').value=S.round;
   $('members').innerHTML=S.members.map((m,i)=>`<div class="mem">
     <input type="checkbox" data-k="members.${i}.on" data-t="b" aria-label="参加"${m.on?' checked':''}>
-    <input data-k="members.${i}.name" data-mname="${m.id}" value="${esc(m.name)}" placeholder="名前" aria-label="名前">
+    <div class="nm${m.id==S.treasurer?' t':''}"><input data-k="members.${i}.name" data-mname="${m.id}" value="${esc(m.name)}" placeholder="名前" aria-label="名前">${m.id==S.treasurer?'<span class="badge">経費係</span>':''}</div>
     <button type="button" class="x" data-act="del" data-list="members" data-i="${i}" aria-label="削除">×</button>
     <div class="mem2">
       <div><label>迎え・出発の場所</label><input data-k="members.${i}.addr" value="${esc(m.addr)}" placeholder="家の住所 or 最寄り駅"></div>
@@ -347,7 +358,8 @@ function renderResult(){
   $('leg').innerHTML=Object.keys(R.parts).filter(k=>R.parts[k]>0).map(k=>`<span><i style="background:${COLORS[k]}"></i>${LABEL[k]} <span class="num">${yen(R.parts[k])}</span></span>`).join('')||'<span>費用を入力するとここに内訳が出ます</span>';
   const li=(arr,f)=>arr.length?'<ul class="tx">'+arr.map(t=>`<li><span>${f(esc(nm(t.id)))}</span><span class="num">${yen(t.v)}</span></li>`).join('')+'</ul>':'<p class="note">いません</p>';
   const T=esc(nm(R.tid));
-  $('tx').innerHTML=!R.tid?'<p class="warn">経費係を選ぶと、誰がいくら払うか・受け取るかが出ます。</p>':
+  $('tname').innerHTML=R.tid?`経費係：<b>${T}</b> さん <span class="note">（変更はメンバー欄の一番上で）</span>`:'';
+  $('tx').innerHTML=!R.tid?'<p class="warn">メンバー欄の一番上で経費係を選ぶと、誰がいくら払うか・受け取るかが出ます。</p>':
     `<p class="tx-h">経費係（${T}）に払う</p>`+li(R.tx.pay,n=>`${n} → ${T}`)+
     `<p class="tx-h">経費係（${T}）から受け取る（立て替えた分）</p>`+li(R.tx.back,n=>`${T} → ${n}`)+
     `<div class="tbal"><span>集める合計 <b class="num">${yen(R.tx.inSum)}</b></span><span>返す合計 <b class="num">${yen(R.tx.outSum)}</b></span></div>`;
@@ -377,7 +389,8 @@ document.addEventListener('input',e=>{const el=e.target;const k=el.dataset&&el.d
   renderResult()});
 document.addEventListener('change',e=>{const el=e.target;if(el.tagName!=='SELECT')return;const k=el.dataset.k||'';let m;
   const mem=id=>S.members.find(x=>x.id==id);
-  if(m=k.match(/^cars\.(\d+)\.driver$/)){const c=S.cars[m[1]],d=mem(c.driver);if(d){if(d.addr)c.home=d.addr;if(d.kmpl)c.kmpl=d.kmpl}renderForms()}
+  if(k==='treasurer')renderForms();
+  else if(m=k.match(/^cars\.(\d+)\.driver$/)){const c=S.cars[m[1]],d=mem(c.driver);if(d){if(d.addr)c.home=d.addr;if(d.kmpl)c.kmpl=d.kmpl}renderForms()}
   else if(m=k.match(/^cars\.(\d+)\.back\.stops\.(\d+)\.mid$/)){const st=S.cars[m[1]].back.stops[m[2]],p=mem(st.mid);if(p&&p.addr)st.where=p.addr;renderForms()}
   else if(m=k.match(/^cars\.(\d+)\.stops\.(\d+)\.mid$/)){const st=S.cars[m[1]].stops[m[2]],p=mem(st.mid);if(p&&p.addr)st.where=p.addr;renderForms()}
   renderResult()});
