@@ -67,6 +67,7 @@ button{font:inherit;font-size:15px;min-height:44px;border-radius:8px;border:1px 
 button:hover{border-color:var(--field2)}
 button.add{border-style:dashed;width:100%;color:var(--field2);font-weight:700}
 :root[data-theme=dark] button.add{color:#7fd1a2}
+button.x.arm{background:var(--clay);border-color:var(--clay);color:#fff;font-size:14px;font-weight:700}
 button.x{width:44px;padding:0;color:var(--sub);font-size:20px;line-height:1}
 button.pri{background:var(--clay);border-color:var(--clay);color:#fff;font-weight:700}
 header button{background:transparent;color:var(--chalk);border-color:#4f8a69}
@@ -106,6 +107,9 @@ td.pos{color:var(--field2);font-weight:700}td.neg{color:var(--clay);font-weight:
 :root[data-theme=dark] td.pos{color:#7fd1a2}
 tr.off td{color:var(--sub)}
 .tx{list-style:none;padding:0;margin:0}
+.sbanner{background:light-dark(#fff3ea,#2a1a10);border-bottom:2px solid var(--clay);padding:12px max(5vw,16px)}
+.sbanner p{margin:0 auto 8px;max-width:1240px;font-size:15px}
+.sbtn{display:flex;flex-wrap:wrap;gap:8px;max-width:1240px;margin:0 auto}
 .tbox{background:var(--field);color:var(--chalk);border-radius:10px;padding:12px 14px;margin:8px 0 14px}
 .tbox label{color:var(--chalk);font-weight:700;font-size:16px;margin-bottom:6px}
 .tbox select{font-weight:700}
@@ -123,7 +127,7 @@ textarea{width:100%;font:14px/1.5 "Zen Kaku Gothic New",sans-serif;border:1px so
 .note{font-size:13px;color:var(--sub)}
 .mini{display:none}
 @media(max-width:959px){.mini{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;justify-content:space-between;align-items:center;gap:10px;background:var(--field);color:var(--chalk);padding:10px max(5vw,16px) calc(10px + env(safe-area-inset-bottom,0px))}.mini a{color:#ffb38a;font-weight:700}}
-@media(max-width:600px){.mem2{grid-column:1/-1;grid-template-columns:minmax(0,1fr) 7.5em}.mem2>:first-child{grid-column:1/-1}.t1{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.t1>:first-child{grid-column:1/3}.r-fee{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.r-fee>:first-child{grid-column:1/-1}.r-stop{grid-template-columns:minmax(0,1fr) auto}.r-stop>:nth-child(2){grid-column:1/-1;grid-row:2}table{font-size:14px}th,td{padding:7px 3px}}
+@media(max-width:600px){.mem2{grid-column:1/-1;grid-template-columns:minmax(0,1fr) 7.5em}.mem2>:first-child{grid-column:1/-1}.trow{position:relative}.t1{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.t1>:nth-child(1){grid-column:1/-1;margin-right:52px}.t1>:nth-child(4){position:absolute;top:10px;right:10px}.t2 .amt{margin-left:0;width:100%;text-align:right}.r-fee{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.r-fee>:first-child{grid-column:1/-1}.r-stop{grid-template-columns:minmax(0,1fr) auto}.r-stop>:nth-child(2){grid-column:1/-1;grid-row:2}table{font-size:14px}th,td{padding:7px 3px}}
 @media(prefers-reduced-motion:no-preference){.bar span{transition:flex-basis .3s}}
 </style>
 </head>
@@ -135,11 +139,15 @@ textarea{width:100%;font:14px/1.5 "Zen Kaku Gothic New",sans-serif;border:1px so
       <p>グラウンド代・審判代・交通費をまとめて、参加者で割り勘します。</p>
     </div>
     <div class="hctl">
-      <button type="button" id="btnSample">サンプルに戻す</button>
+      <button type="button" id="btnUndo" hidden>元に戻す</button>
       <button type="button" id="btnClear">新しい試合（メンバーは残す）</button>
     </div>
   </div>
 </header>
+<div class="sbanner" id="sbanner" hidden>
+  <p>いま表示しているのはサンプルです。使い方を確かめたら「サンプルを消して始める」を押してください。</p>
+  <div class="sbtn"><button type="button" class="pri" id="btnStart">サンプルを消して始める</button><button type="button" id="btnHide">このまま使う</button></div>
+</div>
 
 <div class="wrap">
   <main>
@@ -223,7 +231,7 @@ textarea{width:100%;font:14px/1.5 "Zen Kaku Gothic New",sans-serif;border:1px so
     <h2>LINE用まとめ</h2>
     <textarea id="summary" readonly></textarea>
     <p><button type="button" class="pri" id="btnCopy">まとめをコピー</button> <span class="note" id="copyMsg"></span></p>
-    <p class="note">入力内容はこのブラウザに保存されます。最初に入っているのはサンプルです。</p>
+    <p class="note">入力内容はこの端末のブラウザに保存されます。</p>
   </aside>
 </div>
 <div class="mini"><span>1人あたり <b class="num" id="mShare">0円</b></span><a href="#result">精算を見る</a></div>
@@ -239,7 +247,7 @@ const sample=()=>{
   const addrs=['大田区大森北1丁目','川崎市中原区小杉町','川崎市中原区新丸子町','川崎市幸区鹿島田','川崎市川崎区砂子','世田谷区桜新町','世田谷区玉川','大田区田園調布','品川区東大井','大田区蒲田','横浜市港北区日吉本町'];
   const stations=['大森駅','武蔵小杉駅','新丸子駅','鹿島田駅','川崎駅','桜新町駅','二子玉川駅','田園調布駅','大井町駅','蒲田駅','日吉駅'];
   const kmpls=[0,12,0,0,0,15,0,0,0,0,18];
-  return {date:today(),ground:'東京都大田区東海3丁目',round:'10',treasurer:1,nextId:20,
+  return {sample:true,date:today(),ground:'東京都大田区東海3丁目',round:'10',treasurer:1,nextId:20,
     members:names.map((n,i)=>({id:i+1,name:n,on:i!==10,addr:addrs[i],station:stations[i],kmpl:kmpls[i]||0})),
     fees:[{label:'グラウンド代',amount:6600,payer:0},{label:'審判代',amount:5000,payer:0},{label:'ボール代',amount:1800,payer:4}],
     cars:[
@@ -251,7 +259,9 @@ const sample=()=>{
       {who:8,from:'田園調布駅',to:'二子玉川駅',fare:180,round:false,auto:true},
       {who:9,from:'大井町駅',to:'流通センター駅',fare:440,round:true},{who:10,from:'蒲田駅',to:'流通センター駅',fare:520,round:true},{who:1,from:'大森駅',to:'流通センター駅',fare:380,round:true}]};
 };
-const empty=()=>({date:today(),ground:S.ground||'',round:S.round||'10',treasurer:S.treasurer||0,nextId:S.nextId,members:S.members.map(m=>({...m,on:true})),
+const blank=()=>({date:today(),ground:'',round:'10',treasurer:0,nextId:2,members:[{id:1,name:'',on:true,addr:'',station:'',kmpl:0}],
+  fees:[{label:'グラウンド代',amount:0,payer:0},{label:'審判代',amount:0,payer:0}],cars:[],trains:[]});
+const empty=()=>({sample:S.sample,date:today(),ground:S.ground||'',round:S.round||'10',treasurer:S.treasurer||0,nextId:S.nextId,members:S.members.map(m=>({...m,on:true})),
   fees:[{label:'グラウンド代',amount:0,payer:0},{label:'審判代',amount:0,payer:0}],cars:[],trains:[]});
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -261,11 +271,12 @@ const migrate=()=>{S.members.forEach(m=>{m.addr??='';m.kmpl??=0;if(m.station==nu
   S.trains.forEach(t=>{if(t.fare==null){t.fare=+t.amount||0;t.round=false;t.from='';t.to='';delete t.amount}});
   S.cars.forEach(c=>{c.back??={stops:[],end:'',km:0};c.stops=toStops(c.stops);c.back.stops=toStops(c.back.stops)});S.cars.forEach(c=>{c.back??={stops:[],end:'',km:0};if(c.hwyGo==null){c.hwyGo=+c.hwy||0;c.hwyBack=0;delete c.hwy}})};
 migrate();
+if(S.sample==null&&S.members.map(m=>m.name).join()==='佐藤,鈴木,高橋,田中,伊藤,渡辺,山本,中村,小林,加藤,吉田')S.sample=true;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const yen=n=>Math.round(n).toLocaleString('ja-JP')+'円';
 const nm=id=>{const m=S.members.find(m=>m.id==id);return m?(m.name||'（名前なし）'):'未選択'};
-const driverOpts=(sel)=>{const ms=S.members.filter(m=>+m.kmpl>0||m.id==sel);return `<option value="0">${ms.length?'選択…':'燃費を登録した人がいません'}</option>`+ms.map(m=>`<option value="${m.id}" data-mid="${m.id}"${m.id==sel?' selected':''}>${esc(m.name||'（名前なし）')}</option>`).join('')};
+const driverOpts=(sel)=>{const busy=new Set(S.cars.map(c=>+c.driver).filter(x=>x!=sel));const ms=S.members.filter(m=>(+m.kmpl>0&&!busy.has(m.id))||m.id==sel);return `<option value="0">${ms.length?'選択…':'燃費を登録した人がいません'}</option>`+ms.map(m=>`<option value="${m.id}" data-mid="${m.id}"${m.id==sel?' selected':''}>${esc(m.name||'（名前なし）')}</option>`).join('')};
 const opts=(sel)=>'<option value="0">選択…</option>'+S.members.map(m=>`<option value="${m.id}" data-mid="${m.id}"${m.id==sel?' selected':''}>${esc(m.name||'（名前なし）')}</option>`).join('');
 const mem=id=>S.members.find(x=>x.id==id);
 const stName=m=>{const s=String(m&&m.station||'').trim();return s?(/駅$/.test(s)?s:s+'駅'):''};
@@ -274,10 +285,13 @@ const fareOf=t=>(+t.fare||0)*(t.round?2:1);
 const stopsOf=(c,dir)=>dir==='back'?(c.round?c.stops.slice().reverse():c.back.stops):c.stops;
 const yahooUrl=t=>'https://transit.yahoo.co.jp/search/result?from='+encodeURIComponent(String(t.from).replace(/駅$/,''))+'&to='+encodeURIComponent(String(t.to).replace(/駅$/,''));
 const routeText=(c,dir)=>stopsOf(c,dir).map(s=>`${s.where||'場所未入力'}（${s.mids.map(nm).join('・')||'—'}）`).join(' → ');
+const MSG=new WeakMap();
+const msgHtml=(c,dir,i)=>{const m=(MSG.get(c)||{})[dir]||{t:'',e:false};return `<p class="msg${m.e?' err':''}" id="${dir==='back'?'msgb':'msg'}${i}">${esc(m.t)}</p>`};
+const setMsg=(c,dir,t,e)=>{const o=MSG.get(c)||{};o[dir]={t,e};MSG.set(c,o);const i=S.cars.indexOf(c);const el=i<0?null:document.getElementById((dir==='back'?'msgb':'msg')+i);if(el){el.className='msg'+(e?' err':'');el.textContent=t}};
 function personOpts(c,dir){
   const used=new Set([...S.cars.flatMap(x=>stopsOf(x,dir).flatMap(s=>s.mids)),...S.cars.map(x=>+x.driver)]);
   const ms=S.members.filter(m=>m.on&&m.id!=c.driver&&!used.has(m.id));
-  return `<option value="0">＋ ${dir==='back'?'送る':'乗せる'}人を追加</option>`+ms.map(m=>`<option value="${m.id}">${esc(m.name||'（名前なし）')}</option>`).join('');
+  return `<option value="0">＋ ${dir==='back'?'送る':'乗せる'}人を追加</option>`+ms.map(m=>`<option value="${m.id}" data-mid="${m.id}">${esc(m.name||'（名前なし）')}</option>`).join('');
 }
 function stopsHtml(c,i,dir){
   const base=dir==='back'?`cars.${i}.back.stops`:`cars.${i}.stops`;const list=dir==='back'?c.back.stops:c.stops;
@@ -287,7 +301,7 @@ function stopsHtml(c,i,dir){
     return `<div class="stop">
       <div class="stop-h"><span class="sn">${j+1}</span><input data-k="${base}.${j}.where" value="${esc(s.where)}" placeholder="駅名・住所（例：武蔵小杉駅）" aria-label="場所">
         <button type="button" class="x" data-act="delStop" data-dir="${dir}" data-i="${i}" data-j="${j}" aria-label="この場所を削除">×</button></div>
-      <div class="who">${s.mids.map(id=>`<span class="chip">${esc(nm(id))}<button type="button" data-act="rmPerson" data-dir="${dir}" data-i="${i}" data-j="${j}" data-m="${id}" aria-label="${esc(nm(id))}を外す">×</button></span>`).join('')}
+      <div class="who">${s.mids.map(id=>`<span class="chip"><span data-cname="${id}">${esc(nm(id))}</span><button type="button" data-act="rmPerson" data-dir="${dir}" data-i="${i}" data-j="${j}" data-m="${id}" aria-label="${esc(nm(id))}を外す">×</button></span>`).join('')}
         <select data-addp="${dir}" data-i="${i}" data-j="${j}" aria-label="人を追加">${personOpts(c,dir)}</select></div>
       ${sug.length?`<div class="sug">場所の候補：${sug.map(x=>`<button type="button" data-act="setWhere" data-dir="${dir}" data-i="${i}" data-j="${j}" data-val="${esc(x.v)}">${esc(x.l)}</button>`).join('')}</div>`:''}
     </div>`}).join('');
@@ -347,7 +361,7 @@ function renderForms(){
       <button type="button" data-act="route" data-i="${i}">道のりを自動計算</button>
       <a href="${esc(mapsUrl(c))}" target="_blank" rel="noopener" data-maps="${i}">Googleマップで確認</a>
     </div>
-    <p class="msg" id="msg${i}"></p>
+    ${msgHtml(c,'go',i)}
     <label class="chk"><input type="checkbox" data-k="cars.${i}.round" data-t="b"${c.round?' checked':''}> 帰りも同じ道のり（行き×2で計算）</label>
     <div class="back"${c.round?' hidden':''}>
       <h4>帰り</h4>
@@ -366,7 +380,7 @@ function renderForms(){
         <button type="button" data-act="route" data-dir="back" data-i="${i}">道のりを自動計算</button>
         <a href="${esc(mapsUrl(c,true))}" target="_blank" rel="noopener" data-mapsb="${i}">Googleマップで確認</a>
       </div>
-      <p class="msg" id="msgb${i}"></p>
+      ${msgHtml(c,'back',i)}
     </div>
     <div class="g3">
       <div class="unit"><label>駐車場代</label><input data-k="cars.${i}.parking" data-t="n" inputmode="numeric" value="${c.parking||''}" placeholder="0"><span>円</span></div>
@@ -375,6 +389,7 @@ function renderForms(){
     </div>
     <div class="gas" id="gas${i}"></div></div>`).join(''):'<p class="hint">車はまだありません。メンバー欄で当日車を出す人の「配車」にチェックしてください。</p>';
   renderTreasurer();
+  document.getElementById('sbanner').hidden=!S.sample;
 }
 function renderTreasurer(){const t=document.getElementById('treasurer');t.innerHTML=opts(S.treasurer).replace('選択…','まだ決めていない');}
 
@@ -422,6 +437,7 @@ function renderResult(){
   $('tbl').innerHTML=R.rows.filter(r=>r.on||r.p).map(r=>`<tr class="${r.on?'':'off'}"><td>${esc(nm(r.id))}${r.on?'':'（不参加）'}${r.id===R.tid?'（経費係）':''}</td><td class="num">${yen(r.p)}</td><td class="num">${yen(r.o)}</td><td class="num ${r.net>0?'pos':r.net<0?'neg':''}">${r.net>0?'受取 '+yen(r.net):r.net<0?'支払 '+yen(-r.net):'0円'}</td></tr>`).join('');
   S.trains.forEach((t,i)=>{const a=$('tamt'+i);if(a)a.textContent=yen(fareOf(t));const y=document.querySelector(`[data-yahoo="${i}"]`);if(y){y.href=yahooUrl(t);y.hidden=!(t.from&&t.to)}});
   S.cars.forEach((c,i)=>{const el=$('gas'+i);if(!el)return;const km=kmOf(c);const L=c.kmpl>0?km/c.kmpl:0;
+    if(!(c.kmpl>0)){el.innerHTML='<span class="msg err">燃費が入っていないため、ガソリン代が0円になっています。</span>';return}
     el.innerHTML=`ガソリン代 <b class="num">${yen(gasOf(c))}</b><br><span class="note">${kmText(c)}＝${km.toFixed(1)}km ÷ ${c.kmpl||0}km/L = ${L.toFixed(2)}L × ${c.price||0}円</span>`;
     const a=document.querySelector(`[data-maps="${i}"]`);if(a)a.href=mapsUrl(c);
     const b=document.querySelector(`[data-mapsb="${i}"]`);if(b)b.href=mapsUrl(c,true)});
@@ -441,10 +457,10 @@ function renderResult(){
 
 const setPath=(path,v)=>{const k=path.split('.');let o=S;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=v};
 document.addEventListener('input',e=>{const el=e.target;const k=el.dataset&&el.dataset.k;if(!k)return;
-  let v=el.type==='checkbox'?el.checked:el.value;if(el.dataset.t==='n')v=v===''?0:Number(String(v).replace(/[^\d.]/g,''))||0;
+  let v=el.type==='checkbox'?el.checked:el.value;if(el.dataset.t==='n'){const h=String(v).replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));v=h===''?0:Number(h.replace(/[^\d.]/g,''))||0}
   setPath(k,v);
   if(/^cars\.\d+\.round$/.test(k)){el.closest('.car').querySelector('.back').hidden=v}
-  if(el.dataset.mname){document.querySelectorAll(`option[data-mid="${el.dataset.mname}"]`).forEach(o=>o.textContent=v||'（名前なし）')}
+  if(el.dataset.mname){document.querySelectorAll(`option[data-mid="${el.dataset.mname}"],[data-cname="${el.dataset.mname}"]`).forEach(o=>o.textContent=v||'（名前なし）')}
   if(el.dataset.mname||/^members\.\d+\.kmpl$/.test(k)){document.querySelectorAll('select[data-k$=".driver"]').forEach(d=>{const i=d.dataset.k.split('.')[1];d.innerHTML=driverOpts(S.cars[i].driver)})}
   renderResult()});
 const newCar=id=>{const d=mem(id)||{};return{driver:id,kmpl:+d.kmpl||12,price:172,round:true,km:0,home:d.addr||stName(d)||'',parking:0,hwyGo:0,hwyBack:0,stops:[],back:{stops:[],end:'',km:0}}};
@@ -468,7 +484,15 @@ document.getElementById('btnImport').addEventListener('click',()=>{const msg=doc
       const ex=S.members.find(x=>x.name===name);if(ex){ex.addr=addr;ex.station=station;ex.kmpl=kmpl;up++}else{S.members.push({id:S.nextId++,name,on:true,addr,station,kmpl});add++}});
     renderForms();renderResult();msg.textContent=`追加${add}人・更新${up}人`}
   catch(e){msg.textContent='読み込めませんでした。「名簿をコピー」した文字をそのまま貼ってください'}});
+function dropMember(id){
+  S.cars=S.cars.filter(c=>c.driver!=id);
+  S.cars.forEach(c=>[c.stops,c.back.stops].forEach(l=>l.forEach(st=>st.mids=st.mids.filter(x=>x!=id))));
+  S.trains=S.trains.filter(t=>t.who!=id);
+  S.fees.forEach(f=>{if(f.payer==id)f.payer=0});
+  if(S.treasurer==id)S.treasurer=0;
+}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,i=+b.dataset.i;
+  if((a==='del'||a==='delStop')&&!b.classList.contains('arm')){b.classList.add('arm');const t=b.textContent;b.textContent='削除';setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');b.textContent=t}},3000);return}
   if(a==='addMember')S.members.push({id:S.nextId++,name:'',on:true,addr:'',station:'',kmpl:0});
   if(a==='addFee')S.fees.push({label:'',amount:0,payer:0});
   if(a==='addTrain')S.trains.push({who:0,from:'',to:'',fare:0,round:true});
@@ -479,7 +503,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   if(a==='rmPerson'){const st=L()[b.dataset.j];st.mids=st.mids.filter(x=>x!=b.dataset.m)}
   if(a==='setWhere')L()[b.dataset.j].where=b.dataset.val;
   if(a==='genTrains')genTrains();
-  if(a==='del'){const gone=S[b.dataset.list].splice(i,1)[0];if(b.dataset.list==='members'&&gone)S.cars=S.cars.filter(c=>c.driver!=gone.id)}
+  if(a==='del'){const gone=S[b.dataset.list].splice(i,1)[0];if(b.dataset.list==='members'&&gone)dropMember(gone.id)}
   if(a==='route'){await autoRoute(i,b.dataset.dir==='back');return}
   renderForms();renderResult();
   if(a==='addMember'){const ins=document.querySelectorAll('#members input[data-mname]');ins[ins.length-1].focus()}});
@@ -520,19 +544,19 @@ async function geocode(q,prev){
   throw new Error('「'+q+'」の場所が見つかりません。住所（例：大田区東海3丁目）か「35.58, 139.76」のような緯度,経度で入れてください');
 }
 async function autoRoute(i,back){
-  const c=S.cars[i];const msg=document.getElementById((back?'msgb':'msg')+i);msg.className='msg';
+  const c=S.cars[i];const dir=back?'back':'go';const say=(t,e)=>setMsg(c,dir,t,e);
   const pts=(back?[S.ground,...c.back.stops.map(s=>s.where),c.back.end||c.home]:[c.home,...c.stops.map(s=>s.where),S.ground]).map(s=>(s||'').trim());
-  if(pts.some(p=>!p)){msg.className='msg err';msg.textContent=back?'グラウンド・送り届ける場所・到着地（または出発地）をすべて入れてください。':'出発地・迎えの場所・グラウンドの住所をすべて入れてください。';return}
+  if(pts.some(p=>!p)){say(back?'グラウンド・送り届ける場所・到着地（または出発地）をすべて入れてください。':'出発地・迎えの場所・グラウンドの住所をすべて入れてください。',true);return}
   try{
-    msg.textContent='住所を調べています…';
+    say('住所を調べています…');
     const co=[];for(const p of pts)co.push(await geocode(p,co.length?co[co.length-1].c:null));
-    msg.textContent='道のりを計算しています…';
+    say('道のりを計算しています…');
     const j=await getJ('https://router.project-osrm.org/route/v1/driving/'+co.map(p=>p.c[0].toFixed(6)+','+p.c[1].toFixed(6)).join(';')+'?overview=false');
     if(j.code!=='Ok')throw new Error('ルートが見つかりません');
     const km=Math.round(j.routes[0].distance/100)/10;if(back)c.back.km=km;else c.km=km;
-    document.querySelector(`[data-k="cars.${i}.${back?'back.':''}km"]`).value=km;
-    msg.textContent=(back?'帰り ':'行き ')+km+'km：'+co.map(p=>p.name).join(' → ')+'（場所が違えば住所を直して再計算。地図データ：国土地理院／HeartRails／OpenStreetMap）';renderResult();
-  }catch(err){msg.className='msg err';msg.textContent=err instanceof TypeError?'この画面からは地図サービスに接続できません（claude.ai上のページでは自動計算は使えません。HTMLファイルをブラウザで開いてください）。「Googleマップで確認」で距離を見てkmを入力することもできます。':err.message+'。'}
+    const ci=S.cars.indexOf(c);const inp=ci<0?null:document.querySelector(`[data-k="cars.${ci}.${back?'back.':''}km"]`);if(inp)inp.value=km;
+    say((back?'帰り ':'行き ')+km+'km：'+co.map(p=>p.name).join(' → ')+'（場所が違えば住所を直して再計算。地図データ：国土地理院／HeartRails／OpenStreetMap）');renderResult();
+  }catch(err){say(err instanceof TypeError?'この画面からは地図サービスに接続できません（claude.ai上のページでは自動計算は使えません。HTMLファイルをブラウザで開いてください）。「Googleマップで確認」で距離を見てkmを入力することもできます。':err.message+'。',true)}
 }
 
 document.getElementById('btnCopy').addEventListener('click',async()=>{const m=document.getElementById('copyMsg');
@@ -541,8 +565,11 @@ document.getElementById('btnCopy').addEventListener('click',async()=>{const m=do
 let pend=null;
 const confirmBtn=(id,fn)=>{const b=document.getElementById(id);const orig=b.textContent;b.addEventListener('click',()=>{
   if(pend!==id){pend=id;b.textContent='もう一度押すと実行';setTimeout(()=>{if(pend===id){pend=null;b.textContent=orig}},3000);return}
-  pend=null;b.textContent=orig;S=fn();renderForms();renderResult()})};
-confirmBtn('btnSample',sample);confirmBtn('btnClear',empty);
+  pend=null;b.textContent=orig;undo=JSON.stringify(S);S=fn();renderForms();renderResult();document.getElementById('btnUndo').hidden=false})};
+let undo=null;
+confirmBtn('btnStart',blank);confirmBtn('btnClear',empty);
+document.getElementById('btnHide').addEventListener('click',()=>{S.sample=false;save();document.getElementById('sbanner').hidden=true});
+document.getElementById('btnUndo').addEventListener('click',e=>{if(!undo)return;S=JSON.parse(undo);undo=null;migrate();renderForms();renderResult();e.currentTarget.hidden=true});
 
 renderForms();renderResult();
 }
